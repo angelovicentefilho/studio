@@ -1,0 +1,31 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { LucideIcon } from "lucide-react";
+
+type SummaryCardProps = {
+  title: string;
+  value: string;
+  icon: LucideIcon;
+  trend?: string;
+  trendDirection?: 'up' | 'down';
+};
+
+export function SummaryCard({ title, value, icon: Icon, trend, trendDirection }: SummaryCardProps) {
+  const trendColor = trendDirection === 'up' ? 'text-emerald-500' : 'text-red-500';
+
+  return (
+    <Card className="shadow-sm hover:shadow-md transition-shadow">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+        <Icon className="h-5 w-5 text-muted-foreground" />
+      </CardHeader>
+      <CardContent>
+        <div className="text-2xl font-bold">{value}</div>
+        {trend && (
+          <p className={`text-xs text-muted-foreground ${trendColor}`}>
+            {trend}
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
