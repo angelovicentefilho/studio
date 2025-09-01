@@ -1,4 +1,5 @@
-import type { Account, Transaction, Category, Goal } from './types';
+import type { Account, Transaction, Category, Goal, Budget } from './types';
+import { format } from 'date-fns';
 
 export const accounts: Account[] = [
   { id: 'acc1', name: 'Conta Corrente - Banco Principal', type: 'checking', initialBalance: 5000, currentBalance: 4530.50, isPrincipal: true },
@@ -57,4 +58,14 @@ export const goals: Goal[] = [
         deadline: new Date(new Date().setFullYear(new Date().getFullYear() + 3)).toISOString(),
       },
   ];
+
+  const currentMonth = format(new Date(), 'yyyy-MM');
+
+  export const budgets: Budget[] = [
+    { id: 'bud1', categoryId: 'cat1', amount: 800, month: currentMonth }, // Alimentação
+    { id: 'bud2', categoryId: 'cat2', amount: 200, month: currentMonth }, // Transporte
+    { id: 'bud3', categoryId: 'cat4', amount: 400, month: currentMonth }, // Lazer
+    { id: 'bud4', categoryId: 'cat5', amount: 300, month: currentMonth }, // Saúde
+    { id: 'bud5', categoryId: 'cat8', amount: 150, month: currentMonth }, // Outros
+  ]
   

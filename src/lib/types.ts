@@ -30,3 +30,10 @@ export type Goal = {
   currentAmount: number;
   deadline: string;
 };
+
+export type Budget = {
+    id: string;
+    categoryId: string;
+    amount: number;
+    month: string; // "YYYY-MM"
+}

@@ -17,6 +17,7 @@ import {
   BarChart3,
   UserCircle,
   Target,
+  PiggyBank,
 } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -38,6 +39,7 @@ export function AppSidebar() {
     { href: '/accounts', label: 'Contas', icon: Wallet },
     { href: '/transactions', label: 'Transações', icon: ArrowLeftRight },
     { href: '/goals', label: 'Metas', icon: Target },
+    { href: '/budgets', label: 'Orçamentos', icon: PiggyBank },
     { href: '/reports', label: 'Relatórios', icon: BarChart3 },
     { href: '/profile', label: 'Perfil', icon: UserCircle },
   ];
@@ -48,7 +50,7 @@ export function AppSidebar() {
         <div className="flex items-center gap-3">
           <Logo />
           <div className="flex flex-col">
-            <span className="text-lg font-semibold tracking-tight text-sidebar-primary">
+            <span className="text-lg font-semibold tracking-tight text-sidebar-primary-foreground">
               Controle Fácil
             </span>
           </div>

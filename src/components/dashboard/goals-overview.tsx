@@ -45,13 +45,16 @@ export function GoalsOverview({ goals }: GoalsOverviewProps) {
                                 {formatCurrency(goal.currentAmount)} / <span className="text-foreground">{formatCurrency(goal.targetAmount)}</span>
                             </span>
                         </div>
-                        <Progress value={progress} aria-label={`${goal.name} progresso`} />
+                        <Progress value={progress} aria-label={`${goal.name} progresso`} className="h-3" />
                     </div>
                 )
             })
         ) : (
             <div className="text-center text-muted-foreground py-8">
-                Você ainda não tem nenhuma meta. Que tal criar uma agora?
+                <p>Você ainda não tem nenhuma meta.</p>
+                 <Link href="/goals" passHref>
+                    <Button variant="link">Que tal criar uma agora?</Button>
+                </Link>
             </div>
         )}
       </CardContent>
