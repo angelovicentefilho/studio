@@ -57,16 +57,17 @@ export function NewTransactionDialog({
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value;
     value = value.replace(/\D/g, ''); // Remove non-digit characters
-    value = (parseInt(value, 10) / 100).toFixed(2); // Divide by 100 and format
     
-    if (isNaN(parseFloat(value))) {
+    if (value === '') {
         setAmount('');
         return;
     }
+
+    const numberValue = parseInt(value, 10) / 100;
     
     const formattedValue = new Intl.NumberFormat('pt-BR', {
       minimumFractionDigits: 2,
-    }).format(parseFloat(value));
+    }).format(numberValue);
 
     setAmount(formattedValue);
   };
