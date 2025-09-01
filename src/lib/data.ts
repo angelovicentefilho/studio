@@ -1,4 +1,4 @@
-import type { Account, Transaction, Category } from './types';
+import type { Account, Transaction, Category, Goal } from './types';
 
 export const accounts: Account[] = [
   { id: 'acc1', name: 'Conta Corrente - Banco Principal', type: 'checking', initialBalance: 5000, currentBalance: 4530.50, isPrincipal: true },
@@ -15,6 +15,7 @@ export const categories: Category[] = [
   { id: 'cat6', name: 'Salário' },
   { id: 'cat7', name: 'Investimentos' },
   { id: 'cat8', name: 'Outros' },
+  { id: 'cat9', name: 'Uncategorized' },
 ];
 
 export const transactions: Transaction[] = [
@@ -29,3 +30,31 @@ export const transactions: Transaction[] = [
   { id: 'trn9', accountId: 'acc3', type: 'expense', date: new Date(new Date().setDate(new Date().getDate() - 1)).toISOString(), amount: 25.00, description: 'Cafeteria do Zé', category: 'Alimentação' },
   { id: 'trn10', accountId: 'acc1', type: 'expense', date: new Date(new Date().setDate(new Date().getDate() - 10)).toISOString(), amount: 200, description: 'AWS Service Bill', category: 'Uncategorized' },
 ];
+
+export const goals: Goal[] = [
+    {
+      id: 'goal1',
+      name: 'Viagem para a Europa',
+      description: 'Economizar para uma viagem de 15 dias pela Itália e França.',
+      targetAmount: 25000,
+      currentAmount: 7500,
+      deadline: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString(),
+    },
+    {
+      id: 'goal2',
+      name: 'Fundo de Emergência',
+      description: 'Ter o equivalente a 6 meses de despesas guardado.',
+      targetAmount: 30000,
+      currentAmount: 15250,
+      deadline: new Date(new Date().setFullYear(new Date().getFullYear() + 2)).toISOString(),
+    },
+    {
+        id: 'goal3',
+        name: 'Carro Novo',
+        description: 'Entrada para um carro novo.',
+        targetAmount: 40000,
+        currentAmount: 10000,
+        deadline: new Date(new Date().setFullYear(new Date().getFullYear() + 3)).toISOString(),
+      },
+  ];
+  

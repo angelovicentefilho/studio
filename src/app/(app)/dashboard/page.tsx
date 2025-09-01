@@ -4,7 +4,8 @@ import { useState } from "react";
 import { SummaryCard } from "@/components/dashboard/summary-card";
 import { SpendingChart } from "@/components/dashboard/spending-chart";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
-import { accounts, transactions as allTransactions } from "@/lib/data";
+import { GoalsOverview } from "@/components/dashboard/goals-overview";
+import { accounts, transactions as allTransactions, goals } from "@/lib/data";
 import { DollarSign, ArrowUp, ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { format, subMonths, addMonths } from 'date-fns';
@@ -85,6 +86,9 @@ export default function DashboardPage() {
         <div className="lg:col-span-3">
           <SpendingChart transactions={transactions} />
         </div>
+      </div>
+      <div>
+        <GoalsOverview goals={goals} />
       </div>
     </div>
   );

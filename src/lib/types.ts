@@ -21,3 +21,12 @@ export type Category = {
   id: string;
   name: string;
 };
+
+export type Goal = {
+  id: string;
+  name: string;
+  description?: string;
+  targetAmount: number;
+  currentAmount: number;
+  deadline: string;
+};
