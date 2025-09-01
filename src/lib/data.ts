@@ -8,15 +8,15 @@ export const accounts: Account[] = [
 ];
 
 export const categories: Category[] = [
-  { id: 'cat1', name: 'Alimentação' },
-  { id: 'cat2', name: 'Transporte' },
-  { id: 'cat3', name: 'Moradia' },
-  { id: 'cat4', name: 'Lazer' },
-  { id: 'cat5', name: 'Saúde' },
-  { id: 'cat6', name: 'Salário' },
-  { id: 'cat7', name: 'Investimentos' },
-  { id: 'cat8', name: 'Outros' },
-  { id: 'cat9', name: 'Uncategorized' },
+  { id: 'cat1', name: 'Alimentação', type: 'expense' },
+  { id: 'cat2', name: 'Transporte', type: 'expense' },
+  { id: 'cat3', name: 'Moradia', type: 'expense' },
+  { id: 'cat4', name: 'Lazer', type: 'expense' },
+  { id: 'cat5', name: 'Saúde', type: 'expense' },
+  { id: 'cat6', name: 'Salário', type: 'income' },
+  { id: 'cat7', name: 'Investimentos', type: 'income' },
+  { id: 'cat8', name: 'Outros', type: 'expense' },
+  { id: 'cat9', name: 'Uncategorized', type: 'expense' },
 ];
 
 export const transactions: Transaction[] = [

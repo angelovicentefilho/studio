@@ -20,6 +20,7 @@ export type Transaction = {
 export type Category = {
   id: string;
   name: string;
+  type?: 'income' | 'expense';
 };
 
 export type Goal = {

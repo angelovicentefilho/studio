@@ -5,6 +5,7 @@ import { SummaryCard } from "@/components/dashboard/summary-card";
 import { SpendingChart } from "@/components/dashboard/spending-chart";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
 import { GoalsOverview } from "@/components/dashboard/goals-overview";
+import { FinancialInsights } from "@/components/dashboard/financial-insights";
 import { accounts, transactions as allTransactions, goals } from "@/lib/data";
 import { DollarSign, ArrowUp, ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,8 @@ export default function DashboardPage() {
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
   }
+  
+  const formattedMonth = format(currentDate, 'MMMM yyyy', { locale: ptBR });
 
   return (
     <div className="flex flex-col gap-8">
@@ -53,7 +56,7 @@ export default function DashboardPage() {
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="text-lg font-semibold w-36 text-center capitalize">
-            {format(currentDate, 'MMMM yyyy', { locale: ptBR })}
+            {formattedMonth}
           </span>
           <Button variant="outline" size="icon" onClick={handleNextMonth}>
             <ChevronRight className="h-4 w-4" />
@@ -79,6 +82,9 @@ export default function DashboardPage() {
           trendDirection="down"
         />
       </div>
+
+      <FinancialInsights transactions={transactions} month={formattedMonth} />
+      
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <div className="lg:col-span-4">
           <RecentTransactions transactions={transactions} />
