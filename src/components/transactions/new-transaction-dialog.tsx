@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -30,12 +30,20 @@ import { useToast } from '@/hooks/use-toast';
 interface NewTransactionDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (transaction: Omit<Transaction, 'id'>) => void;
+  onSave: (transaction: Omit<Transaction, 'id'> | Transaction) => void;
   accounts: Account[];
   categories: Category[];
+  transactionToEdit?: Transaction | null;
 }
 
-export function NewTransactionDialog({ isOpen, onOpenChange, onSave, accounts, categories }: NewTransactionDialogProps) {
+export function NewTransactionDialog({ 
+    isOpen, 
+    onOpenChange, 
+    onSave, 
+    accounts, 
+    categories, 
+    transactionToEdit 
+}: NewTransactionDialogProps) {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState<number | ''>('');
   const [date, setDate] = useState<Date | undefined>(new Date());
@@ -44,8 +52,34 @@ export function NewTransactionDialog({ isOpen, onOpenChange, onSave, accounts, c
   const [type, setType] = useState<'income' | 'expense'>('expense');
   const { toast } = useToast();
 
+  const isEditing = !!transactionToEdit;
+
+  useEffect(() => {
+    if (isEditing && transactionToEdit) {
+      setDescription(transactionToEdit.description);
+      setAmount(transactionToEdit.amount);
+      setDate(new Date(transactionToEdit.date));
+      setAccountId(transactionToEdit.accountId);
+      const category = categories.find(c => c.name === transactionToEdit.category);
+      setCategoryId(category?.id || '');
+      setType(transactionToEdit.type);
+    } else {
+        resetForm();
+    }
+  }, [transactionToEdit, isEditing, categories]);
+
+
+  const resetForm = () => {
+    setDescription('');
+    setAmount('');
+    setDate(new Date());
+    setAccountId('');
+    setCategoryId('');
+    setType('expense');
+  }
+
   const handleSave = () => {
-    if (!description || !amount || !date || !accountId || !categoryId) {
+    if (!description || amount === '' || !date || !accountId || !categoryId) {
          toast({
             title: "Erro de Validação",
             description: "Por favor, preencha todos os campos obrigatórios.",
@@ -54,32 +88,33 @@ export function NewTransactionDialog({ isOpen, onOpenChange, onSave, accounts, c
         return;
     }
     
-    onSave({
-      description,
-      amount: Number(amount),
-      date: date.toISOString(),
-      accountId,
-      category: categories.find(c => c.id === categoryId)?.name || 'Outros',
-      type,
-    });
-    onOpenChange(false);
+    const categoryName = categories.find(c => c.id === categoryId)?.name || 'Outros';
+
+    const transactionData = {
+        description,
+        amount: Number(amount),
+        date: date.toISOString(),
+        accountId,
+        category: categoryName,
+        type,
+    };
+
+    if(isEditing && transactionToEdit) {
+        onSave({ ...transactionData, id: transactionToEdit.id });
+    } else {
+        onSave(transactionData);
+    }
     
-    // Reset form
-    setDescription('');
-    setAmount('');
-    setDate(new Date());
-    setAccountId('');
-    setCategoryId('');
-    setType('expense');
+    onOpenChange(false);
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>Nova Transação</DialogTitle>
+          <DialogTitle>{isEditing ? 'Editar Transação' : 'Nova Transação'}</DialogTitle>
           <DialogDescription>
-            Adicione uma nova receita ou despesa.
+            {isEditing ? 'Atualize as informações da sua transação.' : 'Adicione uma nova receita ou despesa.'}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -89,7 +124,7 @@ export function NewTransactionDialog({ isOpen, onOpenChange, onSave, accounts, c
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="amount" className="text-right">Valor</Label>
-            <Input id="amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value === '' ? '' : parseFloat(e.target.value))} className="col-span-3" />
+            <Input id="amount" type="number" value={amount === '' ? '' : String(amount)} onChange={(e) => setAmount(e.target.value === '' ? '' : parseFloat(e.target.value))} className="col-span-3" />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="date" className="text-right">Data</Label>
@@ -103,7 +138,7 @@ export function NewTransactionDialog({ isOpen, onOpenChange, onSave, accounts, c
                     )}
                 >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date ? format(date, "PPP") : <span>Selecione uma data</span>}
+                    {date ? format(date, "PPP", { timeZone: 'UTC' }) : <span>Selecione uma data</span>}
                 </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
@@ -118,7 +153,7 @@ export function NewTransactionDialog({ isOpen, onOpenChange, onSave, accounts, c
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="type" className="text-right">Tipo</Label>
-            <Select onValueChange={(v) => setType(v as any)} defaultValue={type}>
+            <Select onValueChange={(v) => setType(v as any)} value={type}>
                 <SelectTrigger className="col-span-3"><SelectValue /></SelectTrigger>
                 <SelectContent>
                     <SelectItem value="expense">Despesa</SelectItem>

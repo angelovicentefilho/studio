@@ -19,21 +19,26 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { ArrowDownLeft, ArrowUpRight, PlusCircle, ListFilter, Zap } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, PlusCircle, ListFilter, Zap, MoreHorizontal } from 'lucide-react';
 import { transactions as initialTransactions, categories, accounts } from '@/lib/data';
 import type { Transaction } from '@/lib/types';
 import { CategorizeTransactionDialog } from '@/components/transactions/categorize-transaction-dialog';
 import { NewTransactionDialog } from '@/components/transactions/new-transaction-dialog';
+import { DeleteTransactionDialog } from '@/components/transactions/delete-transaction-dialog';
 import { useToast } from '@/hooks/use-toast';
 
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
   const [filter, setFilter] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  
   const [categorizeDialogOpen, setCategorizeDialogOpen] = useState(false);
   const [newTransactionDialogOpen, setNewTransactionDialogOpen] = useState(false);
+  const [deleteTransactionDialogOpen, setDeleteTransactionDialogOpen] = useState(false);
+
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const { toast } = useToast();
 
@@ -41,7 +46,17 @@ export default function TransactionsPage() {
     setSelectedTransaction(transaction);
     setCategorizeDialogOpen(true);
   };
+
+  const handleEditClick = (transaction: Transaction) => {
+    setSelectedTransaction(transaction);
+    setNewTransactionDialogOpen(true);
+  };
   
+  const handleDeleteClick = (transaction: Transaction) => {
+    setSelectedTransaction(transaction);
+    setDeleteTransactionDialogOpen(true);
+  };
+
   const handleSaveCategory = (transactionId: string, newCategory: string) => {
     setTransactions(prev => 
       prev.map(t => t.id === transactionId ? { ...t, category: newCategory } : t)
@@ -52,15 +67,35 @@ export default function TransactionsPage() {
     });
   };
 
-  const handleAddTransaction = (newTransaction: Omit<Transaction, 'id'>) => {
-     const newTransactionWithId: Transaction = {
-        ...newTransaction,
-        id: `trn${Date.now()}`,
-    };
-    setTransactions(prev => [newTransactionWithId, ...prev]);
+  const handleSaveTransaction = (transaction: Omit<Transaction, 'id'> | Transaction) => {
+    if ('id' in transaction) {
+      // Editing existing transaction
+      setTransactions(prev => 
+        prev.map(t => (t.id === transaction.id ? transaction : t))
+      );
+      toast({
+        title: "Transação Atualizada!",
+        description: "Sua transação foi atualizada com sucesso.",
+      });
+    } else {
+      // Adding new transaction
+      const newTransactionWithId: Transaction = {
+          ...transaction,
+          id: `trn${Date.now()}`,
+      };
+      setTransactions(prev => [newTransactionWithId, ...prev]);
+      toast({
+          title: "Transação Adicionada!",
+          description: "Sua nova transação foi registrada com sucesso.",
+      });
+    }
+  };
+
+  const handleDeleteTransaction = (transactionId: string) => {
+    setTransactions(prev => prev.filter(t => t.id !== transactionId));
     toast({
-        title: "Transação Adicionada!",
-        description: "Sua nova transação foi registrada com sucesso.",
+      title: "Transação Excluída!",
+      description: "A transação foi removida com sucesso.",
     });
   };
 
@@ -71,8 +106,16 @@ export default function TransactionsPage() {
       )
       .filter((t) =>
         selectedCategories.length === 0 || selectedCategories.includes(t.category)
-      );
+      )
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [transactions, filter, selectedCategories]);
+
+  const handleNewTransactionDialogClose = (open: boolean) => {
+    if (!open) {
+      setSelectedTransaction(null);
+    }
+    setNewTransactionDialogOpen(open);
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -134,6 +177,7 @@ export default function TransactionsPage() {
                 <TableHead className="hidden md:table-cell">Data</TableHead>
                 <TableHead>Categoria</TableHead>
                 <TableHead className="text-right">Valor</TableHead>
+                <TableHead><span className="sr-only">Ações</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -165,6 +209,24 @@ export default function TransactionsPage() {
                       {transaction.type === 'income' ? '+' : '-'}
                       {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(transaction.amount)}
                     </TableCell>
+                    <TableCell className="text-right">
+                       <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">Ações</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEditClick(transaction)}>
+                              Editar
+                            </DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteClick(transaction)}>
+                              Excluir
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                    </TableCell>
                   </TableRow>
                 );
               })}
@@ -183,10 +245,18 @@ export default function TransactionsPage() {
 
       <NewTransactionDialog
         isOpen={newTransactionDialogOpen}
-        onOpenChange={setNewTransactionDialogOpen}
+        onOpenChange={handleNewTransactionDialogClose}
         accounts={accounts}
         categories={categories}
-        onSave={handleAddTransaction}
+        onSave={handleSaveTransaction}
+        transactionToEdit={selectedTransaction}
+      />
+
+      <DeleteTransactionDialog
+        isOpen={deleteTransactionDialogOpen}
+        onOpenChange={setDeleteTransactionDialogOpen}
+        transaction={selectedTransaction}
+        onConfirm={handleDeleteTransaction}
       />
     </div>
   );
