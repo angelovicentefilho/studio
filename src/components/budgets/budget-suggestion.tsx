@@ -70,6 +70,14 @@ export function BudgetSuggestion({ transactions, categories, monthLabel, current
             description: `Um orçamento de ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount)} foi definido para ${categoryName}.`,
             action: <CheckCircle className="h-5 w-5 text-green-500" />
         });
+        
+        // Remove the applied recommendation from the list
+        if (recommendation) {
+            setRecommendation({
+                ...recommendation,
+                recommendations: recommendation.recommendations.filter(rec => rec.category !== categoryName)
+            });
+        }
     }
   }
 
@@ -109,7 +117,7 @@ export function BudgetSuggestion({ transactions, categories, monthLabel, current
             <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-3">
                     <h4 className="font-semibold">Orçamentos Recomendados</h4>
-                    {recommendation.recommendations.map((rec, index) => (
+                    {recommendation.recommendations.length > 0 ? recommendation.recommendations.map((rec, index) => (
                         <div key={index} className="flex items-center justify-between p-3 rounded-lg bg-background">
                             <div>
                                 <p className="font-medium">{rec.category} - <span className="text-primary font-bold">{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(rec.amount)}</span></p>
@@ -117,7 +125,7 @@ export function BudgetSuggestion({ transactions, categories, monthLabel, current
                             </div>
                             <Button size="sm" variant="outline" onClick={() => handleApply(rec.category, rec.amount)}>Aplicar</Button>
                         </div>
-                    ))}
+                    )) : <p className="text-sm text-muted-foreground text-center py-4">Todas as sugestões foram aplicadas.</p>}
                 </div>
                  <div className="space-y-3">
                     <h4 className="font-semibold">Dicas de Economia</h4>
