@@ -37,7 +37,7 @@ interface NewTransactionDialogProps {
 
 export function NewTransactionDialog({ isOpen, onOpenChange, onSave, accounts, categories }: NewTransactionDialogProps) {
   const [description, setDescription] = useState('');
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState<number | ''>('');
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [accountId, setAccountId] = useState<string>('');
   const [categoryId, setCategoryId] = useState<string>('');
@@ -66,7 +66,7 @@ export function NewTransactionDialog({ isOpen, onOpenChange, onSave, accounts, c
     
     // Reset form
     setDescription('');
-    setAmount(0);
+    setAmount('');
     setDate(new Date());
     setAccountId('');
     setCategoryId('');
@@ -89,7 +89,7 @@ export function NewTransactionDialog({ isOpen, onOpenChange, onSave, accounts, c
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="amount" className="text-right">Valor</Label>
-            <Input id="amount" type="number" value={amount} onChange={(e) => setAmount(parseFloat(e.target.value))} className="col-span-3" />
+            <Input id="amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value === '' ? '' : parseFloat(e.target.value))} className="col-span-3" />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="date" className="text-right">Data</Label>

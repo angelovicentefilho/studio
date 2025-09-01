@@ -32,7 +32,7 @@ interface NewAccountDialogProps {
 export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDialogProps) {
   const [name, setName] = useState('');
   const [type, setType] = useState<'checking' | 'savings' | 'credit_card'>('checking');
-  const [initialBalance, setInitialBalance] = useState(0);
+  const [initialBalance, setInitialBalance] = useState<number | ''>('');
   const [isPrincipal, setIsPrincipal] = useState(false);
   const { toast } = useToast();
 
@@ -49,7 +49,7 @@ export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDia
     onSave({
       name,
       type,
-      initialBalance: Number(initialBalance),
+      initialBalance: Number(initialBalance || 0),
       isPrincipal,
     });
     
@@ -61,7 +61,7 @@ export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDia
     // Reset state
     setName('');
     setType('checking');
-    setInitialBalance(0);
+    setInitialBalance('');
     setIsPrincipal(false);
   };
 
@@ -109,7 +109,7 @@ export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDia
               id="initial-balance"
               type="number"
               value={initialBalance}
-              onChange={(e) => setInitialBalance(parseFloat(e.target.value))}
+              onChange={(e) => setInitialBalance(e.target.value === '' ? '' : parseFloat(e.target.value))}
               className="col-span-3"
             />
           </div>
