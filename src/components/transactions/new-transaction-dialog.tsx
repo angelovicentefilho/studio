@@ -45,7 +45,7 @@ export function NewTransactionDialog({
     transactionToEdit 
 }: NewTransactionDialogProps) {
   const [description, setDescription] = useState('');
-  const [amount, setAmount] = useState<number | ''>('');
+  const [amount, setAmount] = useState('');
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [accountId, setAccountId] = useState<string>('');
   const [categoryId, setCategoryId] = useState<string>('');
@@ -54,10 +54,34 @@ export function NewTransactionDialog({
 
   const isEditing = !!transactionToEdit;
 
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = e.target.value;
+    value = value.replace(/\D/g, ''); // Remove non-digit characters
+    value = (parseInt(value, 10) / 100).toFixed(2); // Divide by 100 and format
+    
+    if (isNaN(parseFloat(value))) {
+        setAmount('');
+        return;
+    }
+    
+    const formattedValue = new Intl.NumberFormat('pt-BR', {
+      minimumFractionDigits: 2,
+    }).format(parseFloat(value));
+
+    setAmount(formattedValue);
+  };
+
+  const parseAmount = (value: string): number => {
+    if (!value) return 0;
+    const numberString = value.replace(/\./g, '').replace(',', '.');
+    return parseFloat(numberString) || 0;
+  };
+
+
   useEffect(() => {
     if (isEditing && transactionToEdit) {
       setDescription(transactionToEdit.description);
-      setAmount(transactionToEdit.amount);
+      setAmount(new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(transactionToEdit.amount));
       setDate(new Date(transactionToEdit.date));
       setAccountId(transactionToEdit.accountId);
       const category = categories.find(c => c.name === transactionToEdit.category);
@@ -92,7 +116,7 @@ export function NewTransactionDialog({
 
     const transactionData = {
         description,
-        amount: Number(amount),
+        amount: parseAmount(amount),
         date: date.toISOString(),
         accountId,
         category: categoryName,
@@ -124,7 +148,7 @@ export function NewTransactionDialog({
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="amount" className="text-right">Valor</Label>
-            <Input id="amount" type="number" value={amount === '' ? '' : String(amount)} onChange={(e) => setAmount(e.target.value === '' ? '' : parseFloat(e.target.value))} className="col-span-3" />
+            <Input id="amount" type="text" value={amount} onChange={handleAmountChange} placeholder="0,00" className="col-span-3" />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="date" className="text-right">Data</Label>

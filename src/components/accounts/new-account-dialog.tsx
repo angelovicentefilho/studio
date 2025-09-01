@@ -32,9 +32,33 @@ interface NewAccountDialogProps {
 export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDialogProps) {
   const [name, setName] = useState('');
   const [type, setType] = useState<'checking' | 'savings' | 'credit_card'>('checking');
-  const [initialBalance, setInitialBalance] = useState<number | ''>('');
+  const [initialBalance, setInitialBalance] = useState('');
   const [isPrincipal, setIsPrincipal] = useState(false);
   const { toast } = useToast();
+
+  const handleBalanceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = e.target.value;
+    value = value.replace(/\D/g, ''); // Remove non-digit characters
+    value = (parseInt(value, 10) / 100).toFixed(2); // Divide by 100 and format
+    
+    if (isNaN(parseFloat(value))) {
+        setInitialBalance('');
+        return;
+    }
+    
+    // Format to BRL currency string for display, but keep number for state
+    const formattedValue = new Intl.NumberFormat('pt-BR', {
+      minimumFractionDigits: 2,
+    }).format(parseFloat(value));
+
+    setInitialBalance(formattedValue);
+  };
+
+  const parseBalance = (value: string): number => {
+    if (!value) return 0;
+    const numberString = value.replace(/\./g, '').replace(',', '.');
+    return parseFloat(numberString) || 0;
+  };
 
   const handleSave = () => {
     if (!name) {
@@ -49,7 +73,7 @@ export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDia
     onSave({
       name,
       type,
-      initialBalance: Number(initialBalance || 0),
+      initialBalance: parseBalance(initialBalance),
       isPrincipal,
     });
     
@@ -107,9 +131,10 @@ export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDia
             </Label>
             <Input
               id="initial-balance"
-              type="number"
+              type="text"
               value={initialBalance}
-              onChange={(e) => setInitialBalance(e.target.value === '' ? '' : parseFloat(e.target.value))}
+              onChange={handleBalanceChange}
+              placeholder="0,00"
               className="col-span-3"
             />
           </div>
