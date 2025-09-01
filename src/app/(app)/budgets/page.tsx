@@ -10,6 +10,7 @@ import { format, subMonths, addMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Progress } from '@/components/ui/progress';
 import { NewBudgetDialog } from '@/components/budgets/new-budget-dialog';
+import { BudgetSuggestion } from '@/components/budgets/budget-suggestion';
 
 export default function BudgetsPage() {
     const [budgets, setBudgets] = useState<Budget[]>(initialBudgets);
@@ -48,7 +49,7 @@ export default function BudgetsPage() {
                 const category = categories.find(c => c.id === budget.categoryId);
                 const spent = spendingByCategory[budget.categoryId] || 0;
                 const remaining = budget.amount - spent;
-                const progress = Math.min((spent / budget.amount) * 100, 100);
+                const progress = budget.amount > 0 ? Math.min((spent / budget.amount) * 100, 100) : 0;
                 return {
                     ...budget,
                     categoryName: category?.name || 'Desconhecida',
@@ -72,8 +73,12 @@ export default function BudgetsPage() {
     }
 
     const handleSaveBudget = (data: Omit<Budget, 'id'>) => {
+        const existingBudget = budgets.find(b => b.categoryId === data.categoryId && b.month === data.month);
+
         if (editingBudget) {
             setBudgets(budgets.map(b => b.id === editingBudget.id ? { ...b, ...data } : b));
+        } else if (existingBudget) {
+             setBudgets(budgets.map(b => b.id === existingBudget.id ? { ...b, amount: data.amount } : b));
         } else {
             const newBudget: Budget = {
                 id: `bud${Date.now()}`,
@@ -104,6 +109,14 @@ export default function BudgetsPage() {
                     Novo Orçamento
                 </Button>
             </div>
+
+            <BudgetSuggestion 
+                currentMonth={currentMonth}
+                monthLabel={format(currentDate, 'MMMM', { locale: ptBR })}
+                transactions={allTransactions}
+                categories={categories}
+                onApplyBudget={handleSaveBudget}
+            />
 
             <Card>
                 <CardHeader>

@@ -63,18 +63,19 @@ export function NewBudgetDialog({
 
   const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value;
-    value = value.replace(/\\D/g, '');
+    value = value.replace(/\D/g, ''); // Remove all non-digits
     if (value === '') {
         setAmount('');
         return;
     }
+    // Convert to a number and format to BRL currency string
     const numberValue = parseInt(value, 10) / 100;
-    setAmount(new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(numberValue).replace('R$', '').trim());
+    setAmount(new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(numberValue));
   };
-
+  
   const parseAmount = (value: string): number => {
     if (!value) return 0;
-    const numberString = value.replace(/\\./g, '').replace(',', '.');
+    const numberString = value.replace(/\./g, '').replace(',', '.');
     return parseFloat(numberString) || 0;
   };
 
