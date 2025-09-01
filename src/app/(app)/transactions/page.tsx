@@ -25,6 +25,7 @@ import { ArrowDownLeft, ArrowUpRight, PlusCircle, ListFilter, Zap } from 'lucide
 import { transactions as initialTransactions, categories, accounts } from '@/lib/data';
 import type { Transaction } from '@/lib/types';
 import { CategorizeTransactionDialog } from '@/components/transactions/categorize-transaction-dialog';
+import { NewTransactionDialog } from '@/components/transactions/new-transaction-dialog';
 import { useToast } from '@/hooks/use-toast';
 
 export default function TransactionsPage() {
@@ -32,6 +33,7 @@ export default function TransactionsPage() {
   const [filter, setFilter] = useState('');
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [categorizeDialogOpen, setCategorizeDialogOpen] = useState(false);
+  const [newTransactionDialogOpen, setNewTransactionDialogOpen] = useState(false);
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const { toast } = useToast();
 
@@ -50,6 +52,18 @@ export default function TransactionsPage() {
     });
   };
 
+  const handleAddTransaction = (newTransaction: Omit<Transaction, 'id'>) => {
+     const newTransactionWithId: Transaction = {
+        ...newTransaction,
+        id: `trn${Date.now()}`,
+    };
+    setTransactions(prev => [newTransactionWithId, ...prev]);
+    toast({
+        title: "Transação Adicionada!",
+        description: "Sua nova transação foi registrada com sucesso.",
+    });
+  };
+
   const filteredTransactions = useMemo(() => {
     return transactions
       .filter((t) =>
@@ -65,7 +79,7 @@ export default function TransactionsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Transações</h1>
         <div className="flex items-center gap-2">
-          <Button>
+          <Button onClick={() => setNewTransactionDialogOpen(true)}>
             <PlusCircle className="mr-2 h-4 w-4" />
             Nova Transação
           </Button>
@@ -165,6 +179,14 @@ export default function TransactionsPage() {
         transaction={selectedTransaction}
         categories={categories}
         onSave={handleSaveCategory}
+      />
+
+      <NewTransactionDialog
+        isOpen={newTransactionDialogOpen}
+        onOpenChange={setNewTransactionDialogOpen}
+        accounts={accounts}
+        categories={categories}
+        onSave={handleAddTransaction}
       />
     </div>
   );

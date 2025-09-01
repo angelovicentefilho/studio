@@ -1,3 +1,6 @@
+'use client';
+
+import React, { useState } from 'react';
 import {
     Table,
     TableBody,
@@ -10,7 +13,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Landmark, CreditCard, PiggyBank, PlusCircle } from "lucide-react";
-import { accounts } from "@/lib/data";
+import { accounts as initialAccounts } from "@/lib/data";
+import type { Account } from '@/lib/types';
+import { NewAccountDialog } from '@/components/accounts/new-account-dialog';
 
 const accountIcons = {
     checking: <Landmark className="h-5 w-5 text-muted-foreground" />,
@@ -25,11 +30,25 @@ const accountLabels = {
 }
 
 export default function AccountsPage() {
+  const [accounts, setAccounts] = useState<Account[]>(initialAccounts);
+  const [isNewAccountDialogOpen, setIsNewAccountDialogOpen] = useState(false);
+
+  const handleAddAccount = (newAccount: Omit<Account, 'id' | 'currentBalance'>) => {
+    const newAccountWithId: Account = {
+        ...newAccount,
+        id: `acc${Date.now()}`,
+        currentBalance: newAccount.initialBalance,
+    };
+    setAccounts(prev => [...prev, newAccountWithId]);
+    setIsNewAccountDialogOpen(false);
+  };
+
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Contas</h1>
-        <Button>
+        <Button onClick={() => setIsNewAccountDialogOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Nova Conta
         </Button>
@@ -75,6 +94,11 @@ export default function AccountsPage() {
           </Table>
         </CardContent>
       </Card>
+      <NewAccountDialog
+        isOpen={isNewAccountDialogOpen}
+        onOpenChange={setIsNewAccountDialogOpen}
+        onSave={handleAddAccount}
+       />
     </div>
   );
 }
