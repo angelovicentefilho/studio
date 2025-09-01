@@ -48,7 +48,7 @@ export function AppSidebar() {
         <div className="flex items-center gap-3">
           <Logo />
           <div className="flex flex-col">
-            <span className="text-lg font-semibold tracking-tight text-sidebar-primary-foreground">
+            <span className="text-lg font-semibold tracking-tight text-sidebar-primary">
               Controle Fácil
             </span>
           </div>
