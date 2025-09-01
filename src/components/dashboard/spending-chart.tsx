@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Pie, PieChart, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import type { Transaction } from '@/lib/types';
 
 interface SpendingChartProps {
@@ -53,31 +53,38 @@ export function SpendingChart({ transactions }: SpendingChartProps) {
     <Card className="shadow-sm hover:shadow-md transition-shadow">
       <CardHeader>
         <CardTitle>Despesas por Categoria</CardTitle>
+        <CardDescription>Distribuição de gastos no período selecionado.</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="h-[350px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={data}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  outerRadius={120}
-                  innerRadius={80}
-                  fill="#8884d8"
-                  dataKey="value"
-                  stroke="hsl(var(--background))"
-                  strokeWidth={2}
-                >
-                  {data.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip content={<CustomTooltip />} />
-                <Legend iconSize={10} />
-              </PieChart>
-            </ResponsiveContainer>
+            {data.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                    <Pie
+                    data={data}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    outerRadius={120}
+                    innerRadius={80}
+                    fill="#8884d8"
+                    dataKey="value"
+                    stroke="hsl(var(--background))"
+                    strokeWidth={2}
+                    >
+                    {data.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                    </Pie>
+                    <Tooltip content={<CustomTooltip />} />
+                    <Legend iconSize={10} />
+                </PieChart>
+                </ResponsiveContainer>
+            ) : (
+                <div className="flex h-full items-center justify-center">
+                    <p className="text-muted-foreground">Sem dados de despesas para exibir.</p>
+                </div>
+            )}
         </div>
       </CardContent>
     </Card>

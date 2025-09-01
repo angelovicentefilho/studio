@@ -21,7 +21,7 @@ export function SummaryCard({ title, value, icon: Icon, trend, trendDirection }:
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
         {trend && (
-          <p className={`text-xs text-muted-foreground ${trendColor}`}>
+          <p className={`text-xs ${trendColor}`}>
             {trend}
           </p>
         )}
