@@ -163,7 +163,7 @@ export function NewTransactionDialog({
                     )}
                 >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {date ? format(date, "PPP", { timeZone: 'UTC' }) : <span>Selecione uma data</span>}
+                    {date ? format(date, "PPP") : <span>Selecione uma data</span>}
                 </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0">
@@ -201,7 +201,7 @@ export function NewTransactionDialog({
                 <SelectTrigger className="col-span-3"><SelectValue placeholder="Selecione uma categoria" /></SelectTrigger>
                 <SelectContent>
                     {categories.filter(c => c.name !== 'Uncategorized').map(cat => <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>)}
-                </SelectContent>
+                </S_Select>
             </Select>
           </div>
         </div>
