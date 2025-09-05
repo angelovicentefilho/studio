@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { useAuth } from '@/contexts/auth-context';
 
 const Logo = () => (
     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -33,6 +34,9 @@ const Logo = () => (
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { user } = useAuth();
+
+  const getInitials = (name: string = '') => name.charAt(0).toUpperCase();
 
   const menuItems = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -77,12 +81,12 @@ export function AppSidebar() {
       <SidebarFooter className="p-4 flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <Avatar className="h-10 w-10">
-            <AvatarImage src="https://picsum.photos/100" alt="User" data-ai-hint="person face" />
-            <AvatarFallback>P</AvatarFallback>
+            <AvatarImage src="https://picsum.photos/100" alt={user?.name} data-ai-hint="person face" />
+            <AvatarFallback>{getInitials(user?.name)}</AvatarFallback>
           </Avatar>
           <div className="flex flex-col">
-            <span className="font-semibold text-sidebar-primary-foreground">Pirilampo</span>
-            <span className="text-xs text-sidebar-foreground">pirilampo@email.com</span>
+            <span className="font-semibold text-sidebar-primary-foreground">{user?.name}</span>
+            <span className="text-xs text-sidebar-foreground">{user?.email}</span>
           </div>
         </div>
       </SidebarFooter>
