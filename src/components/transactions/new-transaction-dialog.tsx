@@ -47,7 +47,7 @@ export function NewTransactionDialog({
 }: NewTransactionDialogProps) {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
-  const [date, setDate] = useState<Date | undefined>(new Date());
+  const [date, setDate] = useState<Date | undefined>();
   const [accountId, setAccountId] = useState<string>('');
   const [categoryId, setCategoryId] = useState<string>('');
   const [type, setType] = useState<'income' | 'expense'>('expense');
@@ -79,20 +79,21 @@ export function NewTransactionDialog({
     return parseFloat(numberString) || 0;
   };
 
-
   useEffect(() => {
-    if (isEditing && transactionToEdit) {
-      setDescription(transactionToEdit.description);
-      setAmount(new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(transactionToEdit.amount));
-      setDate(new Date(transactionToEdit.date));
-      setAccountId(transactionToEdit.accountId);
-      const category = categories.find(c => c.name === transactionToEdit.category);
-      setCategoryId(category?.id || '');
-      setType(transactionToEdit.type);
-    } else {
-        resetForm();
+    if (isOpen) {
+      if (isEditing && transactionToEdit) {
+        setDescription(transactionToEdit.description);
+        setAmount(new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 }).format(transactionToEdit.amount));
+        setDate(new Date(transactionToEdit.date));
+        setAccountId(transactionToEdit.accountId);
+        const category = categories.find(c => c.name === transactionToEdit.category);
+        setCategoryId(category?.id || '');
+        setType(transactionToEdit.type);
+      } else {
+          resetForm();
+      }
     }
-  }, [transactionToEdit, isEditing, categories]);
+  }, [isOpen, transactionToEdit, isEditing, categories]);
 
 
   const resetForm = () => {
