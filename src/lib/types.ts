@@ -22,7 +22,7 @@ export interface Account {
   id: string;
   name: string;
   type: AccountType;
-  balance: string;
+  balance: string; // Decimal as string
   is_primary: boolean;
   created_at: string;
   updated_at: string;

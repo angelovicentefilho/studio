@@ -20,38 +20,38 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import type { Account } from '@/lib/types';
+import type { CreateAccountRequest, AccountType } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
 interface NewAccountDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (account: Omit<Account, 'id' | 'currentBalance'>) => void;
+  onSave: (account: CreateAccountRequest) => Promise<void>;
 }
 
 export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDialogProps) {
   const [name, setName] = useState('');
-  const [type, setType] = useState<'checking' | 'savings' | 'credit_card'>('checking');
-  const [initialBalance, setInitialBalance] = useState('');
-  const [isPrincipal, setIsPrincipal] = useState(false);
+  const [type, setType] = useState<AccountType>('checking');
+  const [balance, setBalance] = useState('');
+  const [isPrimary, setIsPrincipal] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
 
   const handleBalanceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value;
     value = value.replace(/\D/g, ''); // Remove non-digit characters
-    value = (parseInt(value, 10) / 100).toFixed(2); // Divide by 100 and format
     
-    if (isNaN(parseFloat(value))) {
-        setInitialBalance('');
+    if (isNaN(parseInt(value, 10))) {
+        setBalance('');
         return;
     }
     
     // Format to BRL currency string for display, but keep number for state
     const formattedValue = new Intl.NumberFormat('pt-BR', {
       minimumFractionDigits: 2,
-    }).format(parseFloat(value));
+    }).format(parseInt(value, 10) / 100);
 
-    setInitialBalance(formattedValue);
+    setBalance(formattedValue);
   };
 
   const parseBalance = (value: string): number => {
@@ -59,8 +59,15 @@ export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDia
     const numberString = value.replace(/\./g, '').replace(',', '.');
     return parseFloat(numberString) || 0;
   };
+  
+  const resetForm = () => {
+    setName('');
+    setType('checking');
+    setBalance('');
+    setIsPrincipal(false);
+  };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!name) {
         toast({
             title: "Erro",
@@ -69,24 +76,16 @@ export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDia
         });
         return;
     }
-
-    onSave({
+    
+    setIsSaving(true);
+    await onSave({
       name,
       type,
-      initialBalance: parseBalance(initialBalance),
-      isPrincipal,
+      balance: parseBalance(balance),
+      is_primary: isPrimary,
     });
-    
-    toast({
-        title: "Conta Adicionada!",
-        description: "Sua nova conta foi criada com sucesso.",
-    });
-
-    // Reset state
-    setName('');
-    setType('checking');
-    setInitialBalance('');
-    setIsPrincipal(false);
+    setIsSaving(false);
+    resetForm();
   };
 
   return (
@@ -132,20 +131,22 @@ export function NewAccountDialog({ isOpen, onOpenChange, onSave }: NewAccountDia
             <Input
               id="initial-balance"
               type="text"
-              value={initialBalance}
+              value={balance}
               onChange={handleBalanceChange}
-              placeholder="0,00"
+              placeholder="R$ 0,00"
               className="col-span-3"
             />
           </div>
            <div className="flex items-center space-x-2 justify-end">
             <Label htmlFor="principal-switch">Conta Principal?</Label>
-            <Switch id="principal-switch" checked={isPrincipal} onCheckedChange={setIsPrincipal} />
+            <Switch id="principal-switch" checked={isPrimary} onCheckedChange={setIsPrincipal} />
         </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleSave}>Salvar</Button>
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving ? 'Salvando...' : 'Salvar'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
