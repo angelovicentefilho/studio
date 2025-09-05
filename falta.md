@@ -1,149 +1,233 @@
-# Documento de Funcionalidades Pendentes - Backend
+# Documento de Funcionalidades Pendentes - Backend (MongoDB)
 
-Este documento descreve os endpoints da API e os modelos de dados que precisam ser desenvolvidos no backend para suportar as funcionalidades de **Metas (Goals)** e **Orçamentos (Budgets)** existentes no frontend.
+Este documento descreve os endpoints da API e os modelos de dados que precisam ser desenvolvidos no backend para suportar as funcionalidades de **Metas (Goals)** e **Orçamentos (Budgets)**.
 
-A especificação OpenAPI (`openapi.json`) fornecida cobre autenticação, contas e transações, mas não inclui estas duas áreas.
+O backend utiliza **MongoDB**, portanto os modelos são apresentados como documentos JSON.
 
 ## 1. Gerenciamento de Metas (Goals)
 
 **Objetivo:** Permitir que os usuários criem, visualizem, atualizem e excluam metas financeiras, além de registrarem contribuições para elas.
 
-### 1.1. Modelo de Dados - `Goal`
+### 1.1. Modelo de Dados - Coleção `goals`
 
-O backend precisa de uma tabela/modelo `Goal` com a seguinte estrutura:
-
-```sql
-CREATE TABLE goals (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    name VARCHAR(150) NOT NULL,
-    description TEXT,
-    target_amount NUMERIC(15, 2) NOT NULL,
-    current_amount NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
-    deadline TIMESTAMPTZ,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+```json
+{
+  "_id": "ObjectId('...')",
+  "userId": "ObjectId('...')", // FK para a coleção 'users'
+  "name": "Viagem para a Europa",
+  "description": "Economizar para uma viagem de 15 dias pela Itália e França.",
+  "targetAmount": "Decimal128('25000.00')",
+  "currentAmount": "Decimal128('7500.00')",
+  "deadline": "ISODate('2025-12-31T23:59:59Z')",
+  "createdAt": "ISODate('...')",
+  "updatedAt": "ISODate('...')"
+}
 ```
 
 ### 1.2. Endpoints da API para Metas
 
 **Tag da API:** `goals`
 
--   **`GET /api/v1/goals/`**
-    -   **Sumário:** Listar todas as metas do usuário.
-    -   **Descrição:** Retorna uma lista de todas as metas financeiras pertencentes ao usuário autenticado.
-    -   **Segurança:** Requer token JWT.
-    -   **Resposta de Sucesso (200 OK):** `Array[GoalResponse]`
+---
 
--   **`POST /api/v1/goals/`**
-    -   **Sumário:** Criar uma nova meta.
-    -   **Descrição:** Cria uma nova meta financeira para o usuário. O `current_amount` deve ser inicializado como 0.
-    -   **Segurança:** Requer token JWT.
-    -   **Payload (Corpo):** `CreateGoalRequest`
-    -   **Resposta de Sucesso (201 Created):** `GoalResponse`
+#### 1.2.1. Listar Metas
 
--   **`PUT /api/v1/goals/{goal_id}`**
-    -   **Sumário:** Atualizar uma meta.
-    -   **Descrição:** Atualiza os detalhes de uma meta existente (nome, descrição, valor alvo, prazo). Não deve ser usado para adicionar contribuições.
-    -   **Segurança:** Requer token JWT.
-    -   **Parâmetros de Rota:** `goal_id: UUID`
-    -   **Payload (Corpo):** `UpdateGoalRequest`
-    -   **Resposta de Sucesso (200 OK):** `GoalResponse`
-
--   **`DELETE /api/v1/goals/{goal_id}`**
-    -   **Sumário:** Excluir uma meta.
-    -   **Descrição:** Remove permanentemente uma meta financeira.
-    -   **Segurança:** Requer token JWT.
-    -   **Parâmetros de Rota:** `goal_id: UUID`
-    -   **Resposta de Sucesso (204 No Content):** Sem conteúdo.
-
--   **`POST /api/v1/goals/{goal_id}/contribute`**
-    -   **Sumário:** Adicionar contribuição a uma meta.
-    -   **Descrição:** Adiciona um valor ao `current_amount` de uma meta específica.
-    -   **Segurança:** Requer token JWT.
-    -   **Parâmetros de Rota:** `goal_id: UUID`
-    -   **Payload (Corpo):** `{ "amount": "Decimal" }`
-    -   **Resposta de Sucesso (200 OK):** `GoalResponse` (com o `current_amount` atualizado).
-
-### 1.3. Schemas (Pydantic/JSON) para Metas
-
--   **`GoalResponse`**:
-    -   `id: uuid`
-    -   `name: string`
-    -   `description: string | null`
-    -   `target_amount: string (Decimal)`
-    -   `current_amount: string (Decimal)`
-    -   `deadline: string (date-time)`
-    -   `created_at: string (date-time)`
--   **`CreateGoalRequest`**:
-    -   `name: string`
-    -   `description: string | null`
-    -   `target_amount: string (Decimal)`
-    -   `deadline: string (date-time)`
--   **`UpdateGoalRequest`**:
-    -   `name: string | null`
-    -   `description: string | null`
-    -   `target_amount: string (Decimal) | null`
-    -   `deadline: string (date-time) | null`
+-   **Endpoint:** `GET /api/v1/goals/`
+-   **Sumário:** Listar todas as metas do usuário.
+-   **Descrição:** Retorna uma lista de todas as metas financeiras pertencentes ao usuário autenticado.
+-   **Segurança:** Requer token JWT.
+-   **Resposta de Sucesso (200 OK):**
+    ```json
+    [
+      {
+        "id": "60d5ecb4b392a0d1a4e2b0f3",
+        "name": "Viagem para a Europa",
+        "description": "Economizar para uma viagem de 15 dias pela Itália e França.",
+        "targetAmount": "25000.00",
+        "currentAmount": "7500.00",
+        "deadline": "2025-12-31T23:59:59Z",
+        "createdAt": "2024-01-15T10:00:00Z"
+      }
+    ]
+    ```
 
 ---
 
+#### 1.2.2. Criar Meta
+
+-   **Endpoint:** `POST /api/v1/goals/`
+-   **Sumário:** Criar uma nova meta.
+-   **Descrição:** Cria uma nova meta financeira para o usuário. `currentAmount` é inicializado como 0.
+-   **Segurança:** Requer token JWT.
+-   **Payload (Corpo):**
+    ```json
+    {
+      "name": "Comprar um MacBook Pro",
+      "description": "Modelo M3 Pro, 1TB",
+      "targetAmount": "18000.00",
+      "deadline": "2025-12-31T23:59:59Z"
+    }
+    ```
+-   **Resposta de Sucesso (201 Created):**
+    ```json
+    {
+      "id": "60d5ecb4b392a0d1a4e2b0f4",
+      "name": "Comprar um MacBook Pro",
+      "description": "Modelo M3 Pro, 1TB",
+      "targetAmount": "18000.00",
+      "currentAmount": "0.00",
+      "deadline": "2025-12-31T23:59:59Z",
+      "createdAt": "2024-08-01T12:00:00Z"
+    }
+    ```
+-   **Resposta de Erro (400 Bad Request):**
+    ```json
+    { "detail": "O valor alvo (targetAmount) deve ser maior que zero." }
+    ```
+
+---
+
+#### 1.2.3. Atualizar Meta
+
+-   **Endpoint:** `PUT /api/v1/goals/{goal_id}`
+-   **Sumário:** Atualizar os detalhes de uma meta.
+-   **Descrição:** Atualiza nome, descrição, valor alvo ou prazo. Não deve ser usado para contribuições.
+-   **Segurança:** Requer token JWT.
+-   **Payload (Corpo):** (Campos são opcionais)
+    ```json
+    {
+      "name": "Viagem para o Japão",
+      "targetAmount": "30000.00"
+    }
+    ```
+-   **Resposta de Sucesso (200 OK):** Objeto da meta atualizado.
+-   **Resposta de Erro (404 Not Found):**
+    ```json
+    { "detail": "Meta com id '...' não encontrada." }
+    ```
+
+---
+
+#### 1.2.4. Excluir Meta
+
+-   **Endpoint:** `DELETE /api/v1/goals/{goal_id}`
+-   **Sumário:** Excluir uma meta.
+-   **Segurança:** Requer token JWT.
+-   **Resposta de Sucesso (204 No Content):** Sem conteúdo.
+-   **Resposta de Erro (404 Not Found):**
+    ```json
+    { "detail": "Meta com id '...' não encontrada." }
+    ```
+
+---
+
+#### 1.2.5. Adicionar Contribuição
+
+-   **Endpoint:** `POST /api/v1/goals/{goal_id}/contribute`
+-   **Sumário:** Adicionar uma contribuição a uma meta.
+-   **Descrição:** Adiciona um valor ao `currentAmount`.
+-   **Segurança:** Requer token JWT.
+-   **Payload (Corpo):**
+    ```json
+    { "amount": "500.00" }
+    ```
+-   **Resposta de Sucesso (200 OK):** Objeto da meta com `currentAmount` atualizado.
+-   **Resposta de Erro (400 Bad Request):**
+    ```json
+    { "detail": "O valor da contribuição deve ser positivo." }
+    ```
+-   **Resposta de Erro (404 Not Found):**
+    ```json
+    { "detail": "Meta com id '...' não encontrada." }
+    ```
+
 ## 2. Gerenciamento de Orçamentos (Budgets)
 
-**Objetivo:** Permitir que usuários definam orçamentos mensais por categoria e acompanhem seus gastos em relação a esses orçamentos.
+**Objetivo:** Permitir que usuários definam orçamentos mensais por categoria.
 
-### 2.1. Modelo de Dados - `Budget`
+### 2.1. Modelo de Dados - Coleção `budgets`
 
-```sql
-CREATE TABLE budgets (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    category_id UUID NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
-    amount NUMERIC(15, 2) NOT NULL,
-    month DATE NOT NULL, -- Armazenar como o primeiro dia do mês, ex: '2024-08-01'
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    -- Garante que um usuário só pode ter um orçamento por categoria por mês
-    UNIQUE(user_id, category_id, month)
-);
+```json
+{
+  "_id": "ObjectId('...')",
+  "userId": "ObjectId('...')",    // FK para 'users'
+  "categoryId": "ObjectId('...')", // FK para 'categories'
+  "amount": "Decimal128('800.00')",
+  "month": "2024-08-01T00:00:00Z", // Armazenar sempre como o primeiro dia do mês
+  "createdAt": "ISODate('...')",
+  "updatedAt": "ISODate('...')"
+}
 ```
+**Índice:** Um índice único deve ser criado em `{ userId: 1, categoryId: 1, month: 1 }` para garantir um orçamento por categoria/mês por usuário.
 
 ### 2.2. Endpoints da API para Orçamentos
 
 **Tag da API:** `budgets`
 
--   **`GET /api/v1/budgets/`**
-    -   **Sumário:** Listar orçamentos de um mês.
-    -   **Descrição:** Retorna todos os orçamentos definidos pelo usuário para um mês específico.
-    -   **Segurança:** Requer token JWT.
-    -   **Parâmetros de Query:** `month: string` (formato "YYYY-MM").
-    -   **Resposta de Sucesso (200 OK):** `Array[BudgetResponse]`
+---
 
--   **`POST /api/v1/budgets/`**
-    -   **Sumário:** Criar ou atualizar um orçamento.
-    -   **Descrição:** Cria um novo orçamento para uma categoria em um determinado mês. Se já existir um orçamento para a mesma categoria e mês, ele deve ser atualizado (lógica "upsert").
-    -   **Segurança:** Requer token JWT.
-    -   **Payload (Corpo):** `CreateBudgetRequest`
-    -   **Resposta de Sucesso (201 Created ou 200 OK):** `BudgetResponse`
+#### 2.2.1. Listar Orçamentos de um Mês
 
--   **`DELETE /api/v1/budgets/{budget_id}`**
-    -   **Sumário:** Excluir um orçamento.
-    -   **Descrição:** Remove um orçamento específico.
-    -   **Segurança:** Requer token JWT.
-    -   **Parâmetros de Rota:** `budget_id: UUID`
-    -   **Resposta de Sucesso (204 No Content):** Sem conteúdo.
+-   **Endpoint:** `GET /api/v1/budgets/`
+-   **Sumário:** Listar orçamentos de um mês.
+-   **Descrição:** Retorna todos os orçamentos definidos para um mês específico.
+-   **Segurança:** Requer token JWT.
+-   **Parâmetros de Query:** `month=YYYY-MM` (obrigatório).
+-   **Resposta de Sucesso (200 OK):**
+    ```json
+    [
+      {
+        "id": "60d5ecb4b392a0d1a4e2b0f5",
+        "categoryId": "cat1_id_from_db",
+        "categoryName": "Alimentação",
+        "amount": "800.00",
+        "month": "2024-08",
+        "createdAt": "2024-07-28T10:00:00Z"
+      }
+    ]
+    ```
 
-### 2.3. Schemas (Pydantic/JSON) para Orçamentos
+---
 
--   **`BudgetResponse`**:
-    -   `id: uuid`
-    -   `category_id: uuid`
-    -   `category_name: string` (via JOIN com a tabela de categorias)
-    -   `amount: string (Decimal)`
-    -   `month: string ("YYYY-MM")`
-    -   `created_at: string (date-time)`
--   **`CreateBudgetRequest`**:
-    -   `category_id: uuid`
-    -   `amount: string (Decimal)`
-    -   `month: string ("YYYY-MM")`
+#### 2.2.2. Criar ou Atualizar Orçamento
+
+-   **Endpoint:** `POST /api/v1/budgets/`
+-   **Sumário:** Criar ou atualizar um orçamento (Upsert).
+-   **Descrição:** Cria um novo orçamento. Se já existir um para a mesma categoria e mês, atualiza o valor.
+-   **Segurança:** Requer token JWT.
+-   **Payload (Corpo):**
+    ```json
+    {
+      "categoryId": "cat1_id_from_db",
+      "amount": "850.50",
+      "month": "2024-09"
+    }
+    ```
+-   **Resposta de Sucesso (200 OK para update, 201 Created para create):**
+    ```json
+    {
+      "id": "60d5ecb4b392a0d1a4e2b0f6",
+      "categoryId": "cat1_id_from_db",
+      "categoryName": "Alimentação",
+      "amount": "850.50",
+      "month": "2024-09",
+      "createdAt": "2024-08-01T15:00:00Z"
+    }
+    ```
+-   **Resposta de Erro (404 Not Found):**
+    ```json
+    { "detail": "Categoria com id '...' não encontrada." }
+    ```
+
+---
+
+#### 2.2.3. Excluir Orçamento
+
+-   **Endpoint:** `DELETE /api/v1/budgets/{budget_id}`
+-   **Sumário:** Excluir um orçamento.
+-   **Segurança:** Requer token JWT.
+-   **Resposta de Sucesso (204 No Content):** Sem conteúdo.
+-   **Resposta de Erro (404 Not Found):**
+    ```json
+    { "detail": "Orçamento com id '...' não encontrado." }
+    ```
